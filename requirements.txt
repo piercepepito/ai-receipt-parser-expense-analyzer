@@ -1,5 +1,11 @@
 alembic==1.20.1
+anyio==4.16.0
+certifi==2026.11.20
 dotenv==0.9.9
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.22
 iniconfig==2.3.1
 Mako==1.4.3
 MarkupSafe==3.0.4
@@ -10,5 +16,6 @@ psycopg-binary==3.3.10
 Pygments==2.21.0
 pytest==9.2.0
 python-dotenv==1.2.4
+python-telegram-bot==22.8
 SQLAlchemy==2.1.10
 typing_extensions==4.16.0
