@@ -9,8 +9,12 @@ idna==3.22
 iniconfig==2.3.1
 Mako==1.4.3
 MarkupSafe==3.0.4
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-semantic-conventions==0.67b2
 packaging==26.4
 pluggy==1.7.0
+prometheus_client==0.27.0
 psycopg==3.3.10
 psycopg-binary==3.3.10
 Pygments==2.21.0
