@@ -4,6 +4,8 @@ from telegram.ext import ApplicationBuilder
 
 from app.telegram.handlers import command, messages
 
+from observability.tracing import configure_tracing
+
 from dotenv import load_dotenv
 import os
 load_dotenv()
@@ -15,6 +17,8 @@ logging.basicConfig(
 )
 
 if __name__ == '__main__':
+    configure_tracing()
+    
     application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
     
     application.add_handler(command.start_handler)
