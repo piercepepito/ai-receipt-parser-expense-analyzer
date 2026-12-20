@@ -5,20 +5,24 @@ from telegram.ext import ApplicationBuilder
 from app.telegram.handlers import command, messages
 
 from observability.tracing import configure_tracing
+from observability import logging_config
+from observability.prometheus import prometheus_config
 
 from dotenv import load_dotenv
 import os
 load_dotenv()
 TELEGRAM_TOKEN=os.getenv("TELEGRAM_BOT_TOKEN")
 
-logging.basicConfig(
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    level=logging.INFO
-)
+from prometheus_client import start_http_server
+
+import config
+
+logging_config.logging_config()
 
 if __name__ == '__main__':
+    prometheus_config.initialize_prometheus()
     configure_tracing()
-    
+
     application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
     
     application.add_handler(command.start_handler)
