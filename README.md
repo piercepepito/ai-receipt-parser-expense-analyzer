@@ -12,3 +12,8 @@ Receipt persistence is handled through a background processing queue to separate
 
 
 ![System Architecture](docs/images/system_architecture.png)
+
+
+Checking for app metrics:
+1. Use this link for [http://localhost:9090/targets?utm_source=chatgpt.com](PromQL)
+2. Logs of metrics can be found [http://localhost:8000/metrics](here) 
