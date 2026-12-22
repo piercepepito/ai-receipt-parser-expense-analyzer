@@ -1,21 +1,20 @@
 import pytest
 from unittest.mock import Mock, patch
 
-from app.image_processing import image_load
-
+from app.image_processing import image_load, conversion
 from PIL import Image, UnidentifiedImageError
 
 import glob
+
+import numpy as np
+import random
 
 class TestImageLoading:
     """
     Tests the load_image function from app.image_processing.image_load.py
     """
-    def test_valid_input(self):
-        image_dir_heic = glob.glob("tests/assets/receipts/heic/*.HEIC")
-        image_dir_jpg = glob.glob("tests/assets/receipts/jpeg/*.jpg")
-
-        image_dirs = image_dir_heic + image_dir_jpg
+    def test_valid_input(self, valid_image_data):
+        image_dirs = valid_image_data
 
         for image_dir in image_dirs:
             result = image_load.load_image(image_dir=image_dir)
@@ -43,3 +42,30 @@ class TestImageLoading:
 
         with pytest.raises(OSError):
             image_load.load_image(image_dir=image_dir)
+
+class TestImageConvertNPArray:
+    def test_valid_input(self, valid_image_data):
+        for image_dir in valid_image_data:
+            image = image_load.load_image(image_dir=image_dir)
+            image_array = conversion.image_convert_array(image)
+
+            assert isinstance(image_array, np.ndarray)
+            assert image_array.size > 0
+            assert image_array.ndim in (2,3) #2=grayscale, 3=colored
+
+    @patch("app.image_processing.conversion.np")
+    def test_memory_error(self, mock_np, valid_image_data):
+        random_image_dir = random.choice(valid_image_data)
+        image = image_load.load_image(random_image_dir)
+
+        mock_np.array.side_effect = MemoryError()
+
+        with pytest.raises(MemoryError):
+            conversion.image_convert_array(image)
+
+    def test_type_error(self, valid_image_data):
+        picked_image_dir = random.choice(valid_image_data)
+
+        with pytest.raises(TypeError):
+            conversion.image_convert_array(picked_image_dir)
+        
