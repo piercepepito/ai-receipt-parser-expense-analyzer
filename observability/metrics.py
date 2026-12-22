@@ -12,6 +12,12 @@ telegram_buttons = Counter(
     documentation = "Total times the buttons in telegram are clicked"
 )
 
+image_loading = Counter(
+    name="images_load_count",
+    documentation= "Total images that have been loaded and converted into a numpy array",
+    labelnames=["status"]
+)
+
 
 # Gauge
 # Histogram
