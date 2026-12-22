@@ -1,8 +1,9 @@
 import pytest
 from unittest.mock import Mock, patch
 
-from app.image_processing import image_load, conversion
+from app.image_processing import image_load, conversion, preprocessing
 from PIL import Image, UnidentifiedImageError
+import cv2
 
 import glob
 
@@ -68,4 +69,23 @@ class TestImageConvertNPArray:
 
         with pytest.raises(TypeError):
             conversion.image_convert_array(picked_image_dir)
+
+class TestImage2Gray:
+    def test_valid_input(self, valid_image_data):
+        for image_dir in valid_image_data:
+            image = image_load.load_image(image_dir=image_dir)
+            image_array = conversion.image_convert_array(image=image)
+
+            gray_image = preprocessing.convert_to_grayscale(image_array=image_array)
+
+            assert isinstance(gray_image, np.ndarray)
+            assert gray_image.ndim == 2
+            assert gray_image.size > 0 
+            assert gray_image.shape == image_array.shape[:2]
+
+    def test_invalid_input(self):
+        invalid_array = np.array([1,2,3,4,5])
+
+        with pytest.raises(cv2.error) as e:
+            preprocessing.convert_to_grayscale(image_array=invalid_array)
         
