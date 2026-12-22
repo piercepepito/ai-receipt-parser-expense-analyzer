@@ -18,6 +18,12 @@ image_loading = Counter(
     labelnames=["status"]
 )
 
+image_grayscale_count = Counter(
+    name="grayscale-convert-image",
+    documentation="Number of times an image has been converted into grayscale",
+    labelnames=["status"]
+)
+
 
 # Gauge
 # Histogram
