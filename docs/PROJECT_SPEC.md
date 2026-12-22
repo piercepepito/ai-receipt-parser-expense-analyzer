@@ -60,7 +60,7 @@ What do we want to achieve?
 ### Receipt Parsing
 
 #### Functional Requirements
-- [] FR-01: Receipt Image Upload
+- [x] FR-01: Receipt Image Upload
 	- The user uploads the image into Telegram
 - [] FR-02: Image Preprocessing
 	- Cleans up the image to maximize the confidence of the LLM's output
@@ -74,11 +74,20 @@ What do we want to achieve?
 	- Once the data is confirmed it is then stored in PostgreSQL
 
 #### Acceptance Criteria
-- [] AC-01: The user can upload receipt images
-- [] AC-02: The application extracts the correct information inside the receipt
-- [] AC-03: Each item can be properly categorized
-- [] AC-04: Extracted data is validated before sending to the user for confirmation
-- [] AC-05: User can be able to confirm and edit extracted information
+- [x] AC-01: The user can upload receipt images in Telegram
+- [x] AC-02: Application accepts HEIC image format
+- [x] AC-03: Application accepts JPEG image format
+- [x] AC-04: Images are converted into a numpy array format suitable for preprocessing
+- [] AC-05: Images are converted into grayscale
+- [] AC-06: Image orientation is properly correted to the right order
+- [] AC-07: Perspective of photo is properly changed to make it look like a trapezoid
+- [] AC-08: Images have improved contrast
+- [] AC-09: Images are converted into black and white (Thresholding)
+- [] AC-10: Images are sharpened
+- [] AC-11: The application extracts the correct information inside the receipt
+- [] AC-12: Each item can be properly categorized
+- [] AC-13: Extracted data is validated before sending to the user for confirmation
+- [] AC-14: User can be able to confirm and edit extracted information
 
 ### Expense Analysis
 
