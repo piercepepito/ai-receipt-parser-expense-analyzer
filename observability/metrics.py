@@ -24,6 +24,12 @@ image_grayscale_count = Counter(
     labelnames=["status"]
 )
 
+image_fix_orientation_count = Counter(
+    name="fix-image-orientation",
+    documentation="A count of how many times the image's orientation has been fixed",
+    labelnames=["status"]
+)
+
 
 # Gauge
 # Histogram
