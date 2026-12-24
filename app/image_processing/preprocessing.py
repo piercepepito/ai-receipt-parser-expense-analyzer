@@ -1,14 +1,39 @@
 import numpy as np
 
 import cv2
+from PIL import Image, ImageOps
 
 import logging
-from observability import metrics
+from observability import metrics, tracing
 from opentelemetry import trace
 
 logger = logging.getLogger(__name__)
 tracer = trace.get_tracer("image-preprocessing.loader")
 
+def correct_image_orientation(image: Image.Image) -> Image.Image:
+    """
+    Fixes the Pillow's image object orientation based on the metadata of the image.
+
+    Args:
+        image: a Pillow object
+    Returns
+        Image.Image: a Pillow object with the proper orientation according to the image's metadata
+    """
+    try:
+        with tracer.start_as_current_span("fix-image-orientation"):
+            trace_id = tracing.get_current_trace_id()
+            logger.info(f"Trace ID: {trace_id} | Fixing Pillow image's orientation")
+
+            corrected_image = ImageOps.exif_transpose(image)
+
+            metrics.image_fix_orientation_count.labels(status="success").inc()
+            logger.info("Successful fixing image orientation")
+            return corrected_image
+    
+    except Exception as e:
+        metrics.image_fix_orientation_count.labels(status="fail").inc()
+        logger.exception(f"Trace ID: {trace_id} | An unexpected error occured while attempting to fix image's orientation")
+        raise
 
 def convert_to_grayscale(image_array: np.ndarray) -> np.ndarray:
     """
