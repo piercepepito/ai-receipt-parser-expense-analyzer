@@ -30,6 +30,12 @@ image_fix_orientation_count = Counter(
     labelnames=["status"]
 )
 
+image_change_contrast = Counter(
+    name="change-image-contrast",
+    documentation = "Count of the times an image's contrast has been changed",
+    labelnames=["status"]
+)
+
 
 # Gauge
 # Histogram
