@@ -44,6 +44,30 @@ class TestImageLoading:
         with pytest.raises(OSError):
             image_load.load_image(image_dir=image_dir)
 
+class TestFixImageOrientation:
+    def test_valid_input(self, valid_image_data):
+        for image_dir in valid_image_data:
+            image = image_load.load_image(image_dir=image_dir)
+
+            fixed_image_orientation = preprocessing.correct_image_orientation(image)
+
+            assert isinstance(fixed_image_orientation, Image.Image)
+            assert fixed_image_orientation.size == image.size
+            assert fixed_image_orientation.mode == image.mode
+
+    @patch("app.image_processing.preprocessing.ImageOps")
+    def test_orientation_error(self, mock_image_ops, valid_image_data):
+        mock_image_ops.exif_transpose.side_effect = Exception()
+
+        image_dir = random.choice(valid_image_data)
+
+        image = image_load.load_image(image_dir=image_dir)
+
+        with pytest.raises(Exception):
+            preprocessing.correct_image_orientation(image)
+
+        mock_image_ops.exif_transpose.assert_called_once_with(image)
+
 class TestImageConvertNPArray:
     def test_valid_input(self, valid_image_data):
         for image_dir in valid_image_data:
