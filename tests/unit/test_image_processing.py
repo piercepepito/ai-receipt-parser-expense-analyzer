@@ -112,4 +112,30 @@ class TestImage2Gray:
 
         with pytest.raises(cv2.error) as e:
             preprocessing.convert_to_grayscale(image_array=invalid_array)
-        
+
+class TestImageContrast:
+    def test_valid_input(self, valid_image_data):
+        for image_dir in valid_image_data:
+            image = image_load.load_image(image_dir=image_dir)
+            image_array = conversion.image_convert_array(image=image)
+            gray_image = preprocessing.convert_to_grayscale(image_array=image_array)
+
+            contrasted_image = preprocessing.enhance_contrast(gray_image=gray_image)
+
+            assert isinstance(contrasted_image, np.ndarray)
+            assert contrasted_image.size > 0
+            assert contrasted_image.shape == image_array.shape[:2]
+
+    @patch("app.image_processing.preprocessing.cv2.createCLAHE")
+    def test_cv2_general_error(self, mock_clahe, valid_image_data):
+        #mock data
+        image_dir = random.choice(valid_image_data)
+
+        mock_clahe.return_value.apply.side_effect = cv2.error("Simulated cv2 Error")
+
+        image = image_load.load_image(image_dir=image_dir)
+        image_array = conversion.image_convert_array(image=image)
+        gray_image = preprocessing.convert_to_grayscale(image_array=image_array)
+
+        with pytest.raises(cv2.error) as e:
+            preprocessing.enhance_contrast(gray_image=gray_image)        
