@@ -10,6 +10,40 @@ from opentelemetry import trace
 logger = logging.getLogger(__name__)
 tracer = trace.get_tracer("image-preprocessing.loader")
 
+def enhance_contrast(gray_image: np.ndarray) -> np.ndarray:
+    """
+    Does a localized contrast of the image using CLAHE algorithm. Input should be the grayscale of the image.
+    This improves the contrast of the image for receipt edge detection.
+
+    Args:
+        image_array: the array equiavelnt of the image. Precedent should be the grayscale of the image.
+    """
+    try:
+        with tracer.start_as_current_span("image-contrast"):
+            trace_id = tracing.get_current_trace_id()
+            logger.info(f"Trace ID: {trace_id} | Improve the images contrast")
+
+            clahe = cv2.createCLAHE(
+                clipLimit=2.0,
+                tileGridSize=(8, 8)
+            )
+
+            enhanced_image = clahe.apply(gray_image)
+
+            metrics.image_change_contrast.labels(status="success").inc()
+            logger.info("Succesfully changed the contrast of the image")
+            return enhanced_image
+    
+    except MemoryError as e:
+        metrics.image_change_contrast.labels(status="success").inc()
+        logger.exception(f"Trace ID: {trace_id} | Memory full while attempting to change the contrast of the image.")
+        raise
+    
+    except cv2.error as e:
+        metrics.image_change_contrast.labels(status="success").inc()
+        logger.exception(f"Trace ID: {trace_id} | Something is wrong with the image. Please check again.")
+        raise
+
 def correct_image_orientation(image: Image.Image) -> Image.Image:
     """
     Fixes the Pillow's image object orientation based on the metadata of the image.
