@@ -1,8 +1,12 @@
 import httpx
 
 import config
+from pathlib import Path
+from io import BytesIO
 
 from app import exceptions
+
+from app.image_processing import conversion
 
 from dotenv import load_dotenv
 import os
@@ -18,15 +22,24 @@ import time
 tracer = trace.get_tracer("receipt-parser")
 logger = logging.getLogger(__name__)
 
+def _prepare_image(image_path):
+    extensions = Path(image_path).suffix.lower()
 
-async def deepseek_ocr_receipt_analyzer(image_path: str) -> httpx.Response:
+    if extensions in [".heic", ".heif"]:
+        return conversion.heic_convert_jpg(image_path)
+
+    with open(image_path, "rb") as image:
+        return BytesIO(image.read())
+
+
+async def deepseek_ocr_receipt_analyzer(image_path: str) -> str:
     """
     Sends a POST request to Deepseek for OCR information extraction.
 
     Args:
         image_path
     Returns:
-        - an httpx.Response which has attributes to access the status code, and json
+        - a string containing all the text content inside the receipt
     """
     with tracer.start_as_current_span("receipt-text-extraction"):
         #add in file type and image size into tracing
@@ -41,7 +54,7 @@ async def deepseek_ocr_receipt_analyzer(image_path: str) -> httpx.Response:
 
         try:
             async with httpx.AsyncClient(timeout=config.ocr_timeout) as client:
-                with open(image_path, "rb") as image:
+                with _prepare_image(image_path) as image:
                     file_transfer = {"file":(image_name, image)}
                     
                     start = time.perf_counter()
