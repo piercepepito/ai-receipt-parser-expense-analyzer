@@ -5,10 +5,21 @@ from app.image_processing import image_load, conversion, preprocessing
 from PIL import Image, UnidentifiedImageError
 import cv2
 
-import glob
+from io import BytesIO
 
 import numpy as np
 import random
+
+class TestHEICConvertJPEG:
+    def test_valid_input(self, valid_image_data):
+        heic_dirs = [file_name for file_name in valid_image_data if file_name.lower().endswith((".heic", ".heif"))]
+        for image_dir in heic_dirs:
+            with open(image_dir, "rb") as image:
+                image_byte=BytesIO(image.read())
+
+            image_byte_jpg = conversion.heic_convert_jpg(image_byte=image_byte)
+
+            assert isinstance(image_byte_jpg, BytesIO)
 
 class TestImageLoading:
     """
