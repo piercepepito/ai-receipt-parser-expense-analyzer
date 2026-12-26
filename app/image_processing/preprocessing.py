@@ -4,7 +4,8 @@ import cv2
 from PIL import Image, ImageOps
 
 import logging
-from observability import metrics, tracing
+from observability import tracing
+from observability.metrics import image_processing_metrics
 from opentelemetry import trace
 
 logger = logging.getLogger(__name__)
@@ -24,23 +25,23 @@ def enhance_contrast(gray_image: np.ndarray) -> np.ndarray:
             logger.info(f"Trace ID: {trace_id} | Improve the images contrast")
 
             clahe = cv2.createCLAHE(
-                clipLimit=2.0,
+                clipLimit=4,
                 tileGridSize=(8, 8)
             )
 
             enhanced_image = clahe.apply(gray_image)
 
-            metrics.image_change_contrast.labels(status="success").inc()
+            image_processing_metrics.image_change_contrast.labels(status="success").inc()
             logger.info("Succesfully changed the contrast of the image")
             return enhanced_image
     
     except MemoryError as e:
-        metrics.image_change_contrast.labels(status="success").inc()
+        image_processing_metrics.image_change_contrast.labels(status="success").inc()
         logger.exception(f"Trace ID: {trace_id} | Memory full while attempting to change the contrast of the image.")
         raise
     
     except cv2.error as e:
-        metrics.image_change_contrast.labels(status="success").inc()
+        image_processing_metrics.image_change_contrast.labels(status="success").inc()
         logger.exception(f"Trace ID: {trace_id} | Something is wrong with the image. Please check again.")
         raise
 
@@ -60,12 +61,12 @@ def correct_image_orientation(image: Image.Image) -> Image.Image:
 
             corrected_image = ImageOps.exif_transpose(image)
 
-            metrics.image_fix_orientation_count.labels(status="success").inc()
+            image_processing_metrics.image_fix_orientation_count.labels(status="success").inc()
             logger.info("Successful fixing image orientation")
             return corrected_image
     
     except Exception as e:
-        metrics.image_fix_orientation_count.labels(status="fail").inc()
+        image_processing_metrics.image_fix_orientation_count.labels(status="fail").inc()
         logger.exception(f"Trace ID: {trace_id} | An unexpected error occured while attempting to fix image's orientation")
         raise
 
@@ -87,13 +88,13 @@ def convert_to_grayscale(image_array: np.ndarray) -> np.ndarray:
 
             gray_image = cv2.cvtColor(image_array, cv2.COLOR_RGB2GRAY)
 
-            metrics.image_grayscale_count.labels(status="success").inc()
+            image_processing_metrics.image_grayscale_count.labels(status="success").inc()
 
             logging.info("Succesfully converted image to grayscale")
 
             return gray_image
         
     except cv2.error as e:
-        metrics.image_grayscale_count.labels(status="fail").inc()
+        image_processing_metrics.image_grayscale_count.labels(status="fail").inc()
         logging.exception("Unable to convert from Pillow image to Grayscale")
         raise
