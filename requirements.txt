@@ -15,11 +15,14 @@ httpx==0.28.1
 httpx2==2.18.2
 idna==3.22
 iniconfig==2.3.1
+jiter==0.21.0
 jsonpatch==1.49
 jsonpointer==3.13
 kiwisolver==1.5.1
 langchain==1.7.1
 langchain-core==1.9.6
+langchain-deepseek==1.2.1
+langchain-openai==1.8.11
 langchain-protocol==0.0.22
 langgraph==1.3.6
 langgraph-checkpoint==4.4.2
@@ -31,6 +34,7 @@ MarkupSafe==3.0.4
 matplotlib==3.11.2
 meteorjson==3.13.0
 numpy==2.5.5
+openai==3.76.1
 opencv-python==5.1.0.95
 opentelemetry-api==1.46.2
 opentelemetry-sdk==1.46.2
@@ -52,11 +56,13 @@ python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-telegram-bot==22.8
 PyYAML==6.0.5
+regex==2026.12.26
 requests==2.34.2
 requests-toolbelt==1.0.0
 sniffio==1.3.1
 SQLAlchemy==2.1.10
 tenacity==9.2.1
+tiktoken==0.14.0
 truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
