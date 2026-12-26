@@ -5,7 +5,7 @@ import numpy as np
 from io import BytesIO
 
 from opentelemetry import trace
-from observability import metrics_initial
+from observability.metrics import image_processing_metrics
 import logging
 
 tracer=trace.get_tracer("image-preprocessing.loader")
