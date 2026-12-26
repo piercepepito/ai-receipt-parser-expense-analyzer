@@ -4,6 +4,7 @@ from telegram import Update
 from io import BytesIO
 
 from app.ai import ocr
+from app.ai.receipt_analysis import receipt_extraction
 
 #observability
 import logging
@@ -40,10 +41,11 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         image_byte_array = await photo_file.download_as_bytearray()
         image_bytes = BytesIO(image_byte_array)
 
-        text_extraction = await ocr.deepseek_ocr_receipt_analyzer(image_bytes)
+        receipt_text = await ocr.deepseek_ocr_receipt_analyzer(image_bytes)
+        receipt_information = await receipt_extraction.extract_receipt_details(ocr_text=receipt_text)
     
         await update.message.reply_text(
-            text_extraction
+            receipt_information.model_dump_json()
         )
 
 photo_upload_handler = MessageHandler(filters.PHOTO, handle_photo)
