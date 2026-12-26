@@ -1,5 +1,7 @@
 import httpx
 
+from PIL import Image
+
 import config
 from pathlib import Path
 from io import BytesIO
@@ -22,22 +24,27 @@ import time
 tracer = trace.get_tracer("receipt-parser")
 logger = logging.getLogger(__name__)
 
-def _prepare_image(image_path):
-    extensions = Path(image_path).suffix.lower()
+def _prepare_image(image_byte: BytesIO) -> BytesIO:
+    """
+    converts an HEIC/HEIF file to jpg then return to a BytesIO object
 
-    if extensions in [".heic", ".heif"]:
-        return conversion.heic_convert_jpg(image_path)
+    Args:
+        image_bytes: the uploaded image from telegram in BytesIO
+    """
+    with Image.open(image_byte) as image:
+        image_format=image.format
 
-    with open(image_path, "rb") as image:
-        return BytesIO(image.read())
+    if image_format in ["HEIC", "HEIF"]:
+        return conversion.heic_convert_jpg(image_byte=image_byte)
 
+    return image_byte
 
-async def deepseek_ocr_receipt_analyzer(image_path: str) -> str:
+async def deepseek_ocr_receipt_analyzer(image_byte: BytesIO) -> str:
     """
     Sends a POST request to Deepseek for OCR information extraction.
 
     Args:
-        image_path
+        image_byte: the uploaded image from telegram in BytesIO
     Returns:
         - a string containing all the text content inside the receipt
     """
@@ -50,12 +57,13 @@ async def deepseek_ocr_receipt_analyzer(image_path: str) -> str:
         headers = {"Authorization": f"Bearer {DEEPSEEK_KEY}"}
         data = {"purpose" : "text_recognition"}  
 
-        image_name = os.path.basename(image_path)
+        #image_name = os.path.basename(image_path)
+        image_name="receipt.jpg"
 
         try:
             async with httpx.AsyncClient(timeout=config.ocr_timeout) as client:
-                with _prepare_image(image_path) as image:
-                    file_transfer = {"file":(image_name, image)}
+                with _prepare_image(image_byte=image_byte) as image:
+                    file_transfer = {"file":(image_name, image, "image/jpeg")}
                     
                     start = time.perf_counter()
 
