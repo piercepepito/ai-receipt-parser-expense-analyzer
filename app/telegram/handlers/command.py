@@ -1,7 +1,7 @@
 from telegram.ext import ContextTypes, CommandHandler
 from telegram import Update
 
-from observability.metrics import telegram_buttons
+from observability.metrics.telegram_metrics import telegram_buttons
 
 import logging
 logger = logging.getLogger(__name__)
