@@ -8,3 +8,141 @@ def valid_image_data():
     image_dir_jpg = glob.glob("tests/assets/receipts/jpeg/*.jpg")
 
     return image_dir_heic + image_dir_jpg
+
+@pytest.fixture
+def ocr_text_sample():
+    """
+    A single example of an OCR receipt
+    """
+    ocr_text = """
+        --CUSTOMER COPY --
+
+        SLB MARKETING INC.
+
+        SHARMAINE'S CAKE AND PASTRIES
+
+        Beacon Avenue Pueblo de Oro
+
+        Business Park, Upper Carmen City of
+
+        Cagayan de Oro Misamis Oriental
+
+        VAT REG TIN: 010-134-413-00001
+
+        PTU#: FP012026-098-0576328-00001
+
+        PTU DATE ISSUED: 01-15-2026
+
+        POS SN: 1000177510028
+
+        MIN: 26011218020480067
+
+        *** SALES INVOICE ***
+
+        4:40 PM
+
+        INV#0000034782
+
+        160.71N
+
+        Dec 18 2026 (Fri)
+
+        TM#0001
+
+        SLICE COM ALMOND SLEIGH!
+
+        Base Price @180.00
+
+        PWD DISCOUNT
+
+        128.57
+
+        0.00
+
+        128.57
+
+        TOTAL
+
+        Less CWT
+
+        CREDIT
+
+        0.00
+
+        128.57
+
+        0.00
+
+        0.00
+
+        0.00
+
+        0.00
+
+        0.00
+
+        128.57
+
+        34782
+
+        1 item(s)
+
+        # CUSTOMER : 1
+
+        CASHIER : VINCENT
+
+        SOLD TO
+
+        ADDRESS
+
+        TIN
+
+        BUSINESS STYLE
+
+        SIGNATURE
+
+        MasterCard
+
+        Credit:
+
+        Card No:
+
+        Card Name:
+
+        Expiry:
+
+        Approval:
+
+        Amount:
+
+        FAKE NAME
+
+        1131
+
+        128.57
+
+        List of PWD : 1
+
+        PWD ID : 14668
+
+        TIN
+
+        NAME
+
+        SIGNATURE
+
+        FAKE NAME
+
+        POS PROVIDED BY:
+
+        10/F BUILDCOMM CENTER SUMILON RD, CEBU
+
+        BUSINESS PARK
+
+        ACC#:0812211728322025102684
+
+        DATE ISSUED:11-13-2025 VALID UNTIL:11-12-2030
+
+        POS VENDUR: NEW DATCHE PHILS. TRADERS CORP.
+        """
+    return ocr_text
