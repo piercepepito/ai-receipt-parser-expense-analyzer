@@ -1,6 +1,5 @@
 import pytest
-
-from unittest.mock import Mock, patch, AsyncMock
+from unittest.mock import Mock, patch, AsyncMock, MagicMock
 
 from app.ai.receipt_analysis import receipt_extraction
 from app.schemas import receipt_extract_schema
@@ -16,11 +15,24 @@ class TestReceiptExtraction:
     @patch("app.ai.receipt_analysis.receipt_extraction.receipt_extraction_chain",
            new_callable=AsyncMock)
     async def test_valid_input(self, extraction_chain_mock, ocr_text_sample):
-        extraction_chain_mock.ainvoke.return_value = "This is a sample output"
+        extracted_data = receipt_extract_schema.ReceiptExtract(
+                    store_name="ABC Store",
+                    purchase_date=None,
+                    items=[])
+        llm_response = MagicMock()
+        llm_response = {
+            "raw":MagicMock(usage_metadata={
+                "input_tokens": 20, "output_tokens":30, "total_tokens":50
+            }),
+            "parsed":extracted_data,
+            "parsing_error":None
+        }
+
+        extraction_chain_mock.ainvoke.return_value = llm_response
         
         result = await receipt_extraction.extract_receipt_details(ocr_text=ocr_text_sample)
 
-        assert isinstance(result, str)
+        assert isinstance(result, receipt_extract_schema.ReceiptExtract)
 
     @pytest.mark.asyncio
     @patch("app.ai.receipt_analysis.receipt_extraction.receipt_extraction_chain",
