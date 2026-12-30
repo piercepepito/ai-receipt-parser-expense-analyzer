@@ -2,6 +2,18 @@ import pytest
 
 import glob
 
+from app.database.db import get_db
+
+@pytest.fixture
+def create_session():
+    db = next(get_db())
+    try:
+        yield db
+    except:
+        db.rollback()
+        db.close()
+
+
 @pytest.fixture
 def valid_image_data():
     image_dir_heic = glob.glob("tests/assets/receipts/heic/*.HEIC")
