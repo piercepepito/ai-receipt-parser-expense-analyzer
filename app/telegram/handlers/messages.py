@@ -5,6 +5,7 @@ from io import BytesIO
 
 from app.ai import ocr
 from app.ai.receipt_analysis import receipt_extraction
+from app.telegram.utility import receipt_extraction_confirmation, format_receipt_information
 
 #observability
 import logging
@@ -43,9 +44,20 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         receipt_text = await ocr.deepseek_ocr_receipt_analyzer(image_bytes)
         receipt_information = await receipt_extraction.extract_receipt_details(ocr_text=receipt_text)
-    
+        receipt_information_text = format_receipt_information(receipt_info=receipt_information)
+
+        reply_markup = receipt_extraction_confirmation()
+
         await update.message.reply_text(
-            receipt_information.model_dump_json()
+            text=f"{receipt_information_text}",
+            parse_mode="HTML",
+            reply_markup=reply_markup
         )
+
+        '''
+        await update.message.reply_text(
+            text=receipt_information.model_dump_json(),
+            reply_markup=reply_markup
+        )'''
 
 photo_upload_handler = MessageHandler(filters.PHOTO, handle_photo)
