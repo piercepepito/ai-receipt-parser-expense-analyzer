@@ -13,6 +13,12 @@ def create_session():
         db.rollback()
         db.close()
 
+@pytest.fixture
+def general_receipt_info():
+    return  {
+                "purchase_date": "2026-12-30T14:30:00Z",
+                "store_name":"a sample store"
+            }
 
 @pytest.fixture
 def valid_image_data():
