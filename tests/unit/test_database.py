@@ -5,7 +5,9 @@ from sqlalchemy.exc import DatabaseError, DBAPIError
 
 import random
 
-from app.services.image_receipts import upload_receipt_image
+from uuid import UUID, uuid4
+
+from app.services.image_receipts import upload_receipt_image, upload_receipt_general_info
 
 class TestUploadReceiptImage:
     @patch("app.services.image_receipts.Session")
@@ -43,3 +45,38 @@ class TestUploadReceiptImage:
 
         mock_session.refresh.assert_not_called()
         mock_session.rollback.assert_called_once_with()
+
+class TestUploadReceiptGeneral:
+    @patch("app.services.image_receipts.Session")
+    def test_db_error(self, mock_session, general_receipt_info):
+        image_receipt = uuid4()
+
+        mock_session.commit.side_effect = DatabaseError(
+            statement="SELECT * FROM receipts",
+            params=None,
+            orig=None
+        )
+
+        with pytest.raises(DatabaseError):
+            upload_receipt_general_info(session=mock_session,
+                                        image_receipt_id=image_receipt,
+                                        receipt_data=general_receipt_info)
+
+        mock_session.refresh.assert_not_called()
+        mock_session.add.assert_called_once()
+        mock_session.rollback.assert_called_once()
+
+    @patch("app.services.image_receipts.Session")
+    def test_database_error(self, mock_session, general_receipt_info):
+        image_receipt = uuid4()
+
+        mock_session.commit.side_effect = DBAPIError(
+            statement="SELECT * FROM receipts",
+            params=None,
+            orig=None
+        )
+
+        with pytest.raises(DBAPIError):
+            upload_receipt_general_info(session=mock_session,
+                                        image_receipt_id=image_receipt,
+                                        receipt_data=general_receipt_info)
