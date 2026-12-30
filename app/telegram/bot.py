@@ -1,8 +1,8 @@
 import logging
 from telegram import Update
-from telegram.ext import ApplicationBuilder
+from telegram.ext import ApplicationBuilder, CallbackQueryHandler
 
-from app.telegram.handlers import command, messages
+from app.telegram.handlers import command, messages, callback
 
 from observability.tracing import configure_tracing
 from observability import logging_config
@@ -28,5 +28,6 @@ if __name__ == '__main__':
     application.add_handler(command.start_handler)
     application.add_handler(messages.echo_handler)
     application.add_handler(messages.photo_upload_handler)
+    application.add_handler(CallbackQueryHandler(callback.receipt_handle_confirmation))
     
     application.run_polling()
