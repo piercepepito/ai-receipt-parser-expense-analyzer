@@ -31,33 +31,36 @@ async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 echo_handler = MessageHandler(filters.TEXT & (~filters.COMMAND), echo)
 
 async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    with tracer.start_as_current_span("photo-handling"):
-        telegram_received_messages.labels(message_type="photo").inc()
-        trace_id = get_current_trace_id()
-        logger.info(f"Trace ID: {trace_id} | Checking photo sent by user")
+    try:
+        with tracer.start_as_current_span("photo-handling"):
+            telegram_received_messages.labels(message_type="photo").inc()
+            trace_id = get_current_trace_id()
+            logger.info(f"Trace ID: {trace_id} | Checking photo sent by user")
 
-        photo = update.message.photo[-1]
-        
-        photo_file = await photo.get_file()
-        image_byte_array = await photo_file.download_as_bytearray()
-        image_bytes = BytesIO(image_byte_array)
+            photo = update.message.photo[-1]
+            
+            photo_file = await photo.get_file()
+            image_byte_array = await photo_file.download_as_bytearray()
+            image_bytes = BytesIO(image_byte_array)
 
-        receipt_text = await ocr.deepseek_ocr_receipt_analyzer(image_bytes)
-        receipt_information = await receipt_extraction.extract_receipt_details(ocr_text=receipt_text)
-        receipt_information_text = format_receipt_information(receipt_info=receipt_information)
+            receipt_text = await ocr.deepseek_ocr_receipt_analyzer(image_bytes)
+            receipt_information = await receipt_extraction.extract_receipt_details(ocr_text=receipt_text)
+            receipt_information_text = format_receipt_information(receipt_info=receipt_information)
 
-        reply_markup = receipt_extraction_confirmation()
+            reply_markup = receipt_extraction_confirmation()
 
+            context.user_data["image_receipt"] = bytes(image_byte_array)
+            context.user_data["receipt_item_list"] = receipt_information
+
+            await update.message.reply_text(
+                text=f"{receipt_information_text}",
+                parse_mode="HTML",
+                reply_markup=reply_markup
+            )
+    except Exception:
         await update.message.reply_text(
-            text=f"{receipt_information_text}",
-            parse_mode="HTML",
-            reply_markup=reply_markup
-        )
+                text="Unable to process receipt image. Please take picture again."
+            )
 
-        '''
-        await update.message.reply_text(
-            text=receipt_information.model_dump_json(),
-            reply_markup=reply_markup
-        )'''
 
 photo_upload_handler = MessageHandler(filters.PHOTO, handle_photo)
