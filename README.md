@@ -81,3 +81,4 @@ python -m pytest -v -m "not integration"
 - [] Add Grafana for metrics dashboard
 - [] Support multiple users for data isolation
 - [] Add expense analysis
+- [] Add hashing to photos to remove any photo duplicates
