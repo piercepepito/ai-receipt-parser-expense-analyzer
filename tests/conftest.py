@@ -8,12 +8,12 @@ from app.schemas.receipt_extract_schema import ReceiptExtract
 
 @pytest.fixture
 def create_session():
-    db = next(get_db())
-    try:
-        yield db
-    except:
-        db.rollback()
-        db.close()
+    with get_db() as db:
+        try:
+            yield db
+        except:
+            db.rollback()
+            raise
 
 @pytest.fixture
 def receipt_item_information():
