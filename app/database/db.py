@@ -1,6 +1,8 @@
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 from sqlalchemy import create_engine
 
+from contextlib import contextmanager
+
 #load supabase key
 from dotenv import load_dotenv
 import os
@@ -18,6 +20,7 @@ class Base(DeclarativeBase):
     pass
 
 #used to create session
+@contextmanager
 def get_db():
     with LocalSession() as session:
         yield session
