@@ -50,6 +50,7 @@ def upload_receipt_general_info(session: Session,
         image_receipt_id: id from the ReceiptImage table
         receipt_data: receipt data from OCR
     """
+    logger.info("Saving general receipt info to database")
     try:
         receipt_data["image_id"] = image_receipt_id
         receipt_general_info = ReceiptGeneralInfo.model_validate(receipt_data)
@@ -61,6 +62,7 @@ def upload_receipt_general_info(session: Session,
 
         session.refresh(new_receipt)
 
+        logger.info("Succesfully saved receipt information to db")
         return new_receipt
 
     except DatabaseError:
