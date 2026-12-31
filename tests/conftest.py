@@ -4,6 +4,8 @@ import glob
 
 from app.database.db import get_db
 
+from app.schemas.receipt_extract_schema import ReceiptExtract
+
 @pytest.fixture
 def create_session():
     db = next(get_db())
@@ -12,6 +14,47 @@ def create_session():
     except:
         db.rollback()
         db.close()
+
+@pytest.fixture
+def receipt_item_information():
+    receipt_information = {
+    "store_name": "SM SUPERMARKET",
+    "purchase_date": "2026-12-30",
+    "items": [
+        {
+            "item_name": "Fresh Milk 1L",
+            "quantity": 2,
+            "item_price": 95.50
+        },
+        {
+            "item_name": "Gardenia White Bread",
+            "quantity": 1,
+            "item_price": 78.00
+        },
+        {
+            "item_name": "Large Brown Eggs",
+            "quantity": 1,
+            "item_price": 125.00
+        },
+        {
+            "item_name": "Lucky Me Pancit Canton",
+            "quantity": 5,
+            "item_price": 15.50
+        },
+        {
+            "item_name": "Jasmine Rice 5kg",
+            "quantity": 1,
+            "item_price": 285.00
+        },
+        {
+            "item_name": "Coca-Cola 1.5L",
+            "quantity": 2,
+            "item_price": 85.00
+        }
+    ]
+    }
+
+    return ReceiptExtract.model_validate(receipt_information)
 
 @pytest.fixture
 def general_receipt_info():
