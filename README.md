@@ -1,6 +1,8 @@
 # ai-receipt-parser-expense-analyzer
 An application that can parse receipts, and answer questions from users in relation to their expenses
 
+![Demo](docs/images/demo.gif)
+
 ## System Architecture
 
 The application uses a Telegram bot as its primary user interface. Incoming messages are classified by type and routed into two independent workflows:
